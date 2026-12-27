@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% from "_macros.html" import champ %}
+{% block title %}Create account{% endblock %}
+{% block content %}
+<div class="auth-shell auth-signup">
+  <section class="auth-story">
+    <a class="auth-brand" href="{{ url_for('accueil') }}">MediBook</a>
+    <div class="auth-pitch">
+      <h1>Book in a minute.<br>Get a reminder before you go.</h1>
+      <p>Your phone number is only used for appointment reminders.</p>
+    </div>
+    <p class="auth-caption">Dental clinic appointment management</p>
+  </section>
+  <section class="auth-panel">
+    <div class="auth-content">
+      <p class="auth-kicker">Sign up</p>
+      <h2>Create your account</h2>
+      <div class="auth-card">
+        {% with msgs = get_flashed_messages(with_categories=true) %}
+          {% for cat, m in msgs %}<div class="flash {{ cat }} auth-alert" role="alert">{{ m }}</div>{% endfor %}
+        {% endwith %}
+        <form class="auth-form" method="post" novalidate>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <fieldset class="auth-roles">
+            <legend>Account type</legend>
+            <label><input type="radio" name="role" value="patient" required {{ 'checked' if form.get('role') == 'patient' }}> Patient</label>
+            <label><input type="radio" name="role" value="cabinet" {{ 'checked' if form.get('role') == 'cabinet' }}> Dental clinic</label>
+          </fieldset>
+          {{ champ('nom', 'Full name / clinic name', valeur=form.get('nom',''), requis=True, extra='autocomplete="name"') }}
+          {{ champ('email', 'Email', 'email', form.get('email',''), True, 'autocomplete="email"') }}
+          {{ champ('telephone', 'Phone (optional)', 'tel', form.get('telephone',''), False, 'autocomplete="tel"') }}
+          {{ champ('mot_de_passe', 'Password (8 characters minimum)', 'password', '', True, 'minlength="8" autocomplete="new-password"') }}
+          {{ champ('confirmation', 'Confirm password', 'password', '', True, 'autocomplete="new-password"') }}
+          <button class="auth-submit" type="submit">Create account</button>
+        </form>
+      </div>
+      <p class="auth-switch">Already have an account? <a href="{{ url_for('connexion') }}">Sign in</a></p>
+      <p class="auth-note">Patients: use the same email address you gave your clinic to see your appointments.</p>
+    </div>
+  </section>
+</div>
+{% endblock %}

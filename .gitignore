@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+# Ne jamais publier de données patients, de secrets ou de modèles locaux
+data/*
+model/*
+.gitkeep

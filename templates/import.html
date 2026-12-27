@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Import{% endblock %}
+{% block content %}
+<section class="carte">
+<h1>Importer des rendez-vous</h1>
+<p>Fichier CSV (séparateur <code>;</code> ou <code>,</code>). Colonnes obligatoires : <code>nom</code>, <code>age</code>, <code>date_rdv</code>. Autres : <code>genre</code>, <code>telephone</code>, <code>email</code>, <code>rappel_sms</code>, <code>radio_realisee</code> (oui/non), <code>date_prise</code>. Dates : AAAA-MM-JJ ou JJ/MM/AAAA.</p>
+<p><a href="{{ url_for('modele_csv') }}">Télécharger un fichier modèle</a></p>
+<form method="post" enctype="multipart/form-data">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label class="champ"><span>Fichier CSV (2 Mo maximum)</span><input type="file" name="fichier" accept=".csv" required></label>
+  <button class="btn">Importer et calculer</button>
+</form>
+</section>
+{% if report %}
+<section class="carte">
+  <h2>Résultat de l'import</h2>
+  <p><strong>{{ report.importes }}</strong> rendez-vous importé(s){% if report.erreurs %}, <strong>{{ report.erreurs|length }}</strong> ligne(s) refusée(s){% endif %}.</p>
+  {% if report.erreurs %}
+  <table><thead><tr><th>Ligne</th><th>Nom</th><th>Problème</th></tr></thead><tbody>
+  {% for l, n, e in report.erreurs[:50] %}<tr><td>{{ l }}</td><td>{{ n }}</td><td>{{ e }}</td></tr>{% endfor %}
+  </tbody></table>
+  {% endif %}
+  {% if report.importes %}<p><a class="btn" href="{{ url_for('liste') }}">Voir la liste triée par risque</a></p>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% from "_macros.html" import champ %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<div class="auth-shell">
+  <section class="auth-story">
+    <a class="auth-brand" href="{{ url_for('accueil') }}">MediBook</a>
+    <div class="auth-pitch">
+      <h1>Fewer missed appointments,<br>more patients seen.</h1>
+      <p>Book online, get reminders, and fill those gaps in the waiting list.</p>
+    </div>
+    <p class="auth-caption">Dental clinic appointment management</p>
+  </section>
+  <section class="auth-panel">
+    <div class="auth-content">
+      <h2>Sign in</h2>
+      <p class="auth-subtitle">Sign in to your account</p>
+      <div class="auth-card">
+        {% with msgs = get_flashed_messages(with_categories=true) %}
+          {% for cat, m in msgs %}<div class="flash {{ cat }} auth-alert" role="alert">{{ m }}</div>{% endfor %}
+        {% endwith %}
+        <form class="auth-form" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          {{ champ('email', 'Email', 'email', '', True, 'autocomplete="email"') }}
+          {{ champ('mot_de_passe', 'Password', 'password', '', True, 'autocomplete="current-password"') }}
+          <button class="auth-submit" type="submit">Sign in</button>
+        </form>
+      </div>
+      <p class="auth-switch">No account yet? <a href="{{ url_for('inscription') }}">Create one</a></p>
+    </div>
+  </section>
+</div>
+{% endblock %}

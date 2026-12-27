@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% from "_macros.html" import badge with context %}
+{% block title %}Tableau de bord{% endblock %}
+{% block content %}
+<h1>Tableau de bord</h1>
+<section class="grille4">
+  <div class="kpi"><span class="val">{{ n_avenir }}</span><span>rendez-vous à venir</span></div>
+  <div class="kpi rouge-k"><span class="val">{{ repart['élevé'] }}</span><span>à risque élevé : à rappeler en premier</span></div>
+  <div class="kpi"><span class="val">{{ (taux * 100)|round|int ~ ' %' if taux is not none else '—' }}</span>
+    <span>taux d'absence observé{% if n_connus %} ({{ n_connus }} rdv){% endif %}</span></div>
+  <div class="kpi"><span class="val">{{ total }}</span><span>rendez-vous enregistrés</span></div>
+</section>
+<section class="carte">
+  <h2>Risque des rendez-vous à venir</h2>
+  {% if n_avenir %}
+  <div class="barre">
+    {% for n in ['élevé','moyen','faible'] %}{% if repart[n] %}
+      <span class="seg {{ classe_css(n) }}" style="flex:{{ repart[n] }}">{{ repart[n] }} {{ n }}</span>
+    {% endif %}{% endfor %}
+  </div>
+  <h3>À rappeler en priorité</h3>
+  <table><thead><tr><th>Patient</th><th>Date</th><th>Probabilité</th><th>Risque</th></tr></thead><tbody>
+  {% for r in top %}<tr><td>{{ r.nom }}</td><td>{{ r.date }}</td><td>{{ r.probabilite|pct }}</td><td>{{ badge(r.niveau) }}</td></tr>{% endfor %}
+  </tbody></table>
+  <p><a class="btn" href="{{ url_for('liste') }}">Voir la liste complète</a></p>
+  {% else %}
+  <p class="vide">Aucun rendez-vous à venir. <a href="{{ url_for('saisie') }}">Saisissez un patient</a> ou <a href="{{ url_for('importer') }}">importez un fichier</a>.</p>
+  {% endif %}
+</section>
+<p class="aide">Le taux d'absence se calcule quand vous marquez les rendez-vous passés « présent » ou « absent » dans la liste.</p>
+{% endblock %}

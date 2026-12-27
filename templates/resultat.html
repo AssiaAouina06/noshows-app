@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% from "_macros.html" import badge with context %}
+{% block title %}Résultat{% endblock %}
+{% block content %}
+<section class="carte etroite resultat {{ classe_css(r.niveau) }}-bord">
+  <h1>{{ r.nom }}</h1>
+  <p class="grosse">{{ r.probabilite|pct }}</p>
+  <p>probabilité d'absence · risque {{ badge(r.niveau) }}</p>
+  <p>Rendez-vous le <strong>{{ r.date }}</strong> (délai d'attente : {{ r.delai }} jour{{ 's' if r.delai > 1 }}).</p>
+  {% if r.niveau == 'élevé' %}<p class="conseil">Rappelez ce patient par téléphone avant le rendez-vous.</p>
+  {% elif r.niveau == 'moyen' %}<p class="conseil">Un SMS de rappel est recommandé.</p>
+  {% else %}<p class="conseil">Risque faible : le rappel habituel suffit.</p>{% endif %}
+  <p><a class="btn" href="{{ url_for('saisie') }}">Saisir un autre patient</a> <a class="btn sec" href="{{ url_for('liste') }}">Voir la liste</a></p>
+</section>
+{% endblock %}

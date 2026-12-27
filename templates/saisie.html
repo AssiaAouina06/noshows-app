@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% from "_macros.html" import champ %}
+{% block title %}Saisie d'un patient{% endblock %}
+{% block content %}
+<section class="carte">
+<h1>Saisir un patient</h1>
+<form method="post" class="grille2" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {{ champ('nom', 'Nom du patient', valeur=form.get('nom',''), requis=True) }}
+  {{ champ('age', 'Âge', 'number', form.get('age',''), True, 'min="0" max="100"') }}
+  <label class="champ"><span>Genre</span><select name="genre">
+    <option value="F" {{ 'selected' if form.get('genre')=='F' }}>Femme</option>
+    <option value="M" {{ 'selected' if form.get('genre')=='M' }}>Homme</option></select></label>
+  {{ champ('telephone', 'Téléphone', 'tel', form.get('telephone','')) }}
+  {{ champ('email', 'E-mail du patient (pour son espace)', 'email', form.get('email','')) }}
+  {{ champ('date_prise', 'Date de prise du rendez-vous', 'date', form.get('date_prise',''), True) }}
+  {{ champ('date_rdv', 'Date du rendez-vous', 'date', form.get('date_rdv',''), True) }}
+  <div class="cases">
+    <label><input type="checkbox" name="rappel_sms" value="1" {{ 'checked' if form.get('rappel_sms') }}> Rappel SMS envoyé</label>
+    <label><input type="checkbox" name="radio_realisee" value="1" {{ 'checked' if form.get('radio_realisee') }}> Radio dentaire réalisée</label>
+  </div>
+  <div class="plein"><button class="btn">Calculer le risque d'absence</button></div>
+</form>
+</section>
+{% endblock %}

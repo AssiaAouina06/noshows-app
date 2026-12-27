@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}NoShows{% endblock %} · {% if request.endpoint in ['connexion', 'inscription'] %}MediBook{% else %}NoShows{% endif %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body{% if request.endpoint in ['connexion', 'inscription'] %} class="auth-body"{% endif %}>
+{% if request.endpoint not in ['connexion', 'inscription'] %}
+<header class="entete">
+  <a class="logo" href="{{ url_for('accueil') }}">🦷 NoShows</a>
+  <nav>
+    {% if user and user.role == 'cabinet' %}
+      <a href="{{ url_for('tableau_de_bord') }}">Tableau de bord</a>
+      <a href="{{ url_for('saisie') }}">Saisie</a>
+      <a href="{{ url_for('importer') }}">Import</a>
+      <a href="{{ url_for('liste') }}">Liste du jour</a>
+      <a href="{{ url_for('page_modele') }}">Modèle</a>
+    {% elif user %}
+      <a href="{{ url_for('espace_patient') }}">Mes rendez-vous</a>
+    {% endif %}
+  </nav>
+  <div class="compte">
+    {% if user %}
+      <span class="qui">{{ user.nom }} · {{ user.role }}</span>
+      <form method="post" action="{{ url_for('deconnexion') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn petit sec">Déconnexion</button>
+      </form>
+    {% else %}
+      <a class="btn petit sec" href="{{ url_for('connexion') }}">Connexion</a>
+      <a class="btn petit" href="{{ url_for('inscription') }}">Inscription</a>
+    {% endif %}
+  </div>
+</header>
+{% if user and user.role == 'cabinet' and model.is_demo %}
+<div class="bandeau">Modèle de démonstration (données fictives). Remplacez-le par votre modèle : <code>python train.py --data data_clean.csv</code></div>
+{% elif user and user.role == 'cabinet' and not model.ready %}
+<div class="bandeau rouge-b">Aucun modèle chargé : lancez <code>python train.py --demo</code>.</div>
+{% endif %}
+{% endif %}
+<main{% if request.endpoint in ['connexion', 'inscription'] %} class="auth-main"{% endif %}>
+  {% if request.endpoint not in ['connexion', 'inscription'] %}
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, m in msgs %}<div class="flash {{ cat }}" role="alert">{{ m }}</div>{% endfor %}
+  {% endwith %}
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+{% if request.endpoint not in ['connexion', 'inscription'] %}
+<footer class="pied">Projet NoShows · Les probabilités sont une aide à la décision, pas un diagnostic.</footer>
+{% endif %}
+</body>
+</html>

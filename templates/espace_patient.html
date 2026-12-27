@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Mes rendez-vous{% endblock %}
+{% block content %}
+<h1>Mes rendez-vous</h1>
+<section class="carte">
+  <h2>À venir</h2>
+  {% if a_venir %}
+  <ul class="rdvs">{% for r in a_venir %}
+    <li><strong>{{ r.date }}</strong> · {{ JOURS[r.jour|int] }} · {{ r.cabinet }}
+      <br><small>{% if r.rappel_sms == '1' %}📱 Vous recevrez un rappel SMS.{% else %}Pensez à noter ce rendez-vous.{% endif %}</small></li>
+  {% endfor %}</ul>
+  {% else %}<p class="vide">Aucun rendez-vous à venir. Si votre cabinet en a pris un, vérifiez qu'il a bien votre adresse e-mail : {{ user.email }}.</p>{% endif %}
+</section>
+{% if passes %}<section class="carte"><h2>Rendez-vous passés</h2>
+  <ul class="rdvs">{% for r in passes %}<li>{{ r.date }} · {{ r.cabinet }}</li>{% endfor %}</ul></section>{% endif %}
+<p class="aide">Besoin de décaler un rendez-vous ? Contactez directement votre cabinet.</p>
+{% endblock %}

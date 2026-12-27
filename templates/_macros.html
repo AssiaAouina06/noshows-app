@@ -1,0 +1,5 @@
+{% macro badge(niveau) %}<span class="badge {{ classe_css(niveau) }}">{{ niveau }}</span>{% endmacro %}
+{% macro champ(nom, label, type='text', valeur='', requis=False, extra='') %}
+<label class="champ"><span>{{ label }}{% if requis %} *{% endif %}</span>
+<input type="{{ type }}" name="{{ nom }}" value="{{ valeur }}" {% if requis %}required{% endif %} {{ extra|safe }}></label>
+{% endmacro %}

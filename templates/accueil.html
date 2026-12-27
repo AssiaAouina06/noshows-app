@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Accueil{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Anticipez les rendez-vous manqués</h1>
+  <p>NoShows aide les cabinets dentaires à repérer les patients susceptibles de ne pas venir, pour les rappeler en premier. Les patients retrouvent leurs rendez-vous à venir.</p>
+  <p><a class="btn" href="{{ url_for('inscription') }}">Créer un compte</a> <a class="btn sec" href="{{ url_for('connexion') }}">Se connecter</a></p>
+</section>
+<section class="grille3">
+  <div class="carte"><h3>Cabinet</h3><p>Saisissez ou importez des rendez-vous et obtenez la liste triée par risque, en vert, orange et rouge.</p></div>
+  <div class="carte"><h3>Patient</h3><p>Consultez vos prochains rendez-vous et vos rappels, au même endroit.</p></div>
+  <div class="carte"><h3>Modèle</h3><p>Un modèle de machine learning, réentraîné avec les présences et absences que vous enregistrez.</p></div>
+</section>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Modèle{% endblock %}
+{% block content %}
+<h1>Modèle de prédiction</h1>
+{% set m = result or metrics %}
+<section class="carte">
+{% if m and m.get('algorithme') %}
+  <p>Algorithme retenu : <strong>{{ m.algorithme }}</strong> · entraîné le {{ m.date }} sur {{ m.n_train }} lignes (test : {{ m.n_test }}){% if m.demo %} · <strong>données fictives</strong>{% endif %}.</p>
+  <table><thead><tr><th>Algorithme</th><th>Précision</th><th>Rappel</th><th>F1</th><th>Accuracy</th></tr></thead><tbody>
+  {% for t in m.tableau %}<tr {% if t.algorithme == m.algorithme %}class="ligne-vert"{% endif %}><td>{{ t.algorithme }}</td><td>{{ t.precision }}</td><td>{{ t.recall }}</td><td>{{ t.f1 }}</td><td>{{ t.accuracy }}</td></tr>{% endfor %}
+  </tbody></table>
+  <p class="aide">Choix fait sur le rappel et le F1, pas sur l'accuracy (environ 80 % présents / 20 % absents).</p>
+{% else %}<p class="vide">Aucune information d'entraînement disponible.</p>{% endif %}
+{% if result and result.ancien %}
+  <h3>Ancien et nouveau modèle (même jeu de test)</h3>
+  <table><thead><tr><th></th><th>Rappel</th><th>F1</th></tr></thead><tbody>
+  <tr><td>Ancien</td><td>{{ result.ancien.recall }}</td><td>{{ result.ancien.f1 }}</td></tr>
+  <tr><td>Nouveau</td><td>{{ result.nouveau.recall }}</td><td>{{ result.nouveau.f1 }}</td></tr></tbody></table>
+{% endif %}
+</section>
+<section class="carte">
+  <h2>Réentraîner</h2>
+  <p>Utilise les données de base et les rendez-vous marqués « présent » ou « absent ». Le nouveau modèle ne remplace l'ancien que s'il n'est pas moins bon (F1). Seules les caractéristiques anonymes (âge, délai, SMS…) servent à l'entraînement.</p>
+  <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn">Réentraîner le modèle</button></form>
+</section>
+{% endblock %}
