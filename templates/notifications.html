@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<h1>Notifications</h1>
+<section class="carte">
+{% if rows %}<ul class="rdvs">{% for n in rows %}<li><small>{{ n.date }}</small><br>{{ n.message }}</li>{% endfor %}</ul>
+{% else %}<p class="vide">Aucune notification.</p>{% endif %}
+</section>
+{% endblock %}

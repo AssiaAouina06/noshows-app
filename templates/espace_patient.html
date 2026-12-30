@@ -2,16 +2,31 @@
 {% block title %}Mes rendez-vous{% endblock %}
 {% block content %}
 <h1>Mes rendez-vous</h1>
+<p><a class="btn" href="{{ url_for('reserver') }}">Réserver un rendez-vous</a>
+  <a class="btn sec" href="{{ url_for('liste_attente') }}">Liste d'attente</a></p>
+{% if offres %}<section class="carte"><h2>🔔 Créneaux proposés</h2>
+  <ul class="rdvs">{% for o in offres %}
+    <li><strong>{{ o.date }} à {{ o.heure }}</strong> · {{ o.medecin }}
+      <form method="post" class="enligne">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn petit" formaction="{{ url_for('accepter_offre', oid=o.id) }}">Accepter</button>
+        <button class="btn petit sec" formaction="{{ url_for('refuser_offre', oid=o.id) }}">Refuser</button>
+      </form></li>{% endfor %}</ul></section>{% endif %}
 <section class="carte">
   <h2>À venir</h2>
   {% if a_venir %}
   <ul class="rdvs">{% for r in a_venir %}
-    <li><strong>{{ r.date }}</strong> · {{ JOURS[r.jour|int] }} · {{ r.cabinet }}
-      <br><small>{% if r.rappel_sms == '1' %}📱 Vous recevrez un rappel SMS.{% else %}Pensez à noter ce rendez-vous.{% endif %}</small></li>
+    <li><strong>{{ r.date }}</strong>{% if r.heure %} à {{ r.heure }}{% endif %} · {{ JOURS[r.jour|int] }} · {{ r.medecin }}
+      <br><small>{% if r.confirmation == 'confirmé' %}✅ Présence confirmée{% else %}⏳ À confirmer{% endif %}
+        {% if r.rappel_sms == '1' %} · 📱 Rappel SMS activé{% endif %}</small>
+      <form method="post" class="enligne">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% if r.confirmation != 'confirmé' %}<button class="btn petit" formaction="{{ url_for('confirmer', rid=r.id) }}">Confirmer</button>{% endif %}
+        <button class="btn petit sec" formaction="{{ url_for('annuler', rid=r.id) }}">Annuler</button>
+      </form></li>
   {% endfor %}</ul>
-  {% else %}<p class="vide">Aucun rendez-vous à venir. Si votre cabinet en a pris un, vérifiez qu'il a bien votre adresse e-mail : {{ user.email }}.</p>{% endif %}
+  {% else %}<p class="vide">Aucun rendez-vous à venir.</p>{% endif %}
 </section>
-{% if passes %}<section class="carte"><h2>Rendez-vous passés</h2>
-  <ul class="rdvs">{% for r in passes %}<li>{{ r.date }} · {{ r.cabinet }}</li>{% endfor %}</ul></section>{% endif %}
-<p class="aide">Besoin de décaler un rendez-vous ? Contactez directement votre cabinet.</p>
+{% if passes %}<section class="carte"><h2>Rendez-vous passés ou annulés</h2>
+  <ul class="rdvs">{% for r in passes %}<li>{{ r.date }}{% if r.heure %} {{ r.heure }}{% endif %} · {{ r.medecin }}{% if r.statut == 'annulé' %} · annulé{% endif %}</li>{% endfor %}</ul></section>{% endif %}
 {% endblock %}

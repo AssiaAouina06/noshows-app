@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% from "_macros.html" import champ %}
+{% block title %}Médecins{% endblock %}
+{% block content %}
+<h1>Médecins</h1>
+<section class="carte">
+  <h2>Ajouter un médecin</h2>
+  <form method="post" class="grille2" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {{ champ('nom', 'Nom', requis=True) }}
+    {{ champ('email', 'E-mail (identifiant)', 'email', '', True) }}
+    {{ champ('mot_de_passe', 'Mot de passe provisoire (8 caractères minimum)', 'password', '', True, 'minlength="8" autocomplete="new-password"') }}
+    <div class="plein"><button class="btn">Créer le compte</button></div>
+  </form>
+</section>
+<section class="carte">
+  <h2>Équipe</h2>
+  {% if docs %}<ul class="rdvs">{% for d in docs %}<li>{{ d.nom }} · {{ d.email }}</li>{% endfor %}</ul>
+  {% else %}<p class="vide">Aucun médecin pour l'instant.</p>{% endif %}
+</section>
+{% endblock %}

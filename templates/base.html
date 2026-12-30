@@ -11,15 +11,20 @@
 <header class="entete">
   <a class="logo" href="{{ url_for('accueil') }}">🦷 NoShows</a>
   <nav>
-    {% if user and user.role == 'cabinet' %}
+    {% if user and user.role == 'admin' %}
       <a href="{{ url_for('tableau_de_bord') }}">Tableau de bord</a>
       <a href="{{ url_for('saisie') }}">Saisie</a>
       <a href="{{ url_for('importer') }}">Import</a>
       <a href="{{ url_for('liste') }}">Liste du jour</a>
+      <a href="{{ url_for('medecins') }}">Médecins</a>
       <a href="{{ url_for('page_modele') }}">Modèle</a>
+    {% elif user and user.role == 'doctor' %}
+      <a href="{{ url_for('agenda') }}">Mon agenda</a>
     {% elif user %}
       <a href="{{ url_for('espace_patient') }}">Mes rendez-vous</a>
+      <a href="{{ url_for('reserver') }}">Réserver</a>
     {% endif %}
+    {% if user %}<a href="{{ url_for('notifications') }}">🔔{% if nb_notifs %} <strong>({{ nb_notifs }})</strong>{% endif %}</a>{% endif %}
   </nav>
   <div class="compte">
     {% if user %}
@@ -34,9 +39,9 @@
     {% endif %}
   </div>
 </header>
-{% if user and user.role == 'cabinet' and model.is_demo %}
+{% if user and user.role == 'admin' and model.is_demo %}
 <div class="bandeau">Modèle de démonstration (données fictives). Remplacez-le par votre modèle : <code>python train.py --data data_clean.csv</code></div>
-{% elif user and user.role == 'cabinet' and not model.ready %}
+{% elif user and user.role == 'admin' and not model.ready %}
 <div class="bandeau rouge-b">Aucun modèle chargé : lancez <code>python train.py --demo</code>.</div>
 {% endif %}
 {% endif %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% from "_macros.html" import champ %}
+{% block title %}Liste d'attente{% endblock %}
+{% block content %}
+<section class="carte">
+<h1>Liste d'attente</h1>
+<p>Si un créneau se libère chez le dentiste choisi, il vous est proposé en premier (vous avez {{ 2 }} h pour l'accepter).</p>
+<form method="post" class="grille2" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label class="champ"><span>Dentiste *</span><select name="doctor_id" required>
+    <option value="">— choisir —</option>
+    {% for d in docs %}<option value="{{ d.id }}" {{ 'selected' if form.get('doctor_id') == d.id }}>{{ d.nom }}</option>{% endfor %}
+  </select></label>
+  {{ champ('date', 'Jour souhaité (vide = n\'importe quel jour)', 'date', form.get('date',''), False, 'min="' ~ today ~ '"') }}
+  {{ champ('age', 'Votre âge', 'number', form.get('age',''), True, 'min="0" max="100"') }}
+  <label class="champ"><span>Genre</span><select name="genre">
+    <option value="F" {{ 'selected' if form.get('genre')=='F' }}>Femme</option>
+    <option value="M" {{ 'selected' if form.get('genre')=='M' }}>Homme</option></select></label>
+  {{ champ('telephone', 'Téléphone', 'tel', form.get('telephone','')) }}
+  <div class="plein"><button class="btn">Rejoindre la liste</button></div>
+</form>
+</section>
+<section class="carte"><h2>Mes inscriptions</h2>
+{% if entries %}<ul class="rdvs">{% for e in entries %}
+  <li>{{ e.medecin }} · {{ e.date or 'n\'importe quel jour' }} · {{ e.statut }}
+    <form method="post" action="{{ url_for('quitter_attente', wid=e.id) }}" class="enligne">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn petit sec">Quitter</button></form></li>
+{% endfor %}</ul>{% else %}<p class="vide">Vous n'êtes sur aucune liste.</p>{% endif %}
+</section>
+{% endblock %}

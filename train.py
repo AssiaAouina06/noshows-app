@@ -3,6 +3,7 @@
 Usage :
     python train.py --demo                      # jeu de données synthétique (démonstration)
     python train.py --data data/data_clean.csv  # vos données (csv ou xlsx)
+    python train.py --data data/data            # tous les csv/xlsx d'un dossier
 
 Le fichier de données doit contenir (noms souples, voir ALIASES) :
     age, délai d'attente (ou dates), rappel SMS, radio réalisée, genre, jour, cible no_show (0/1).
@@ -39,6 +40,9 @@ ALIASES = {
     "genre": ["genre", "sexe", "gender", "sex"],
     "jour_semaine": ["joursemaine", "jour", "dayofweek", "weekday"],
     "no_show": ["noshow", "nonpresentation", "absent", "absence", "cible", "target"],
+    "id_rdv": ["iddrendezvous", "idderendezvous", "idrdv", "appointmentid"],
+    "id_patient": ["idpatient", "patientid"],
+    "dentiste": ["nomdudentiste", "dentiste", "medecin", "doctor"],
     "date_prise": ["dateprise", "scheduledday", "dateprisedurdv", "datedeprise", "jourprogramme"],
     "date_rdv": ["daterdv", "appointmentday", "datedurdv", "daterendezvous", "jourderendezvous"],
 }
@@ -49,8 +53,12 @@ def _norm(name: str) -> str:
     return "".join(ch for ch in s.lower() if ch.isalnum())
 
 
-def load_dataset(path: str) -> pd.DataFrame:
-    """Lit un csv/xlsx et le ramène aux colonnes RAW_COLUMNS + no_show."""
+def load_dataset(path: str, with_id: bool = False, full: bool = False) -> pd.DataFrame:
+    """Lit un csv/xlsx et le ramène aux colonnes RAW_COLUMNS + no_show.
+
+    with_id=True conserve en plus `id_rdv` (si présent) pour dédoublonner plusieurs fichiers.
+    full=True conserve aussi `id_patient`, `date_prise` et `date_rdv` (import dans l'application).
+    """
     df = pd.read_excel(path) if path.lower().endswith((".xlsx", ".xls")) else pd.read_csv(path)
     lookup = {_norm(c): c for c in df.columns}
     out = pd.DataFrame(index=df.index)
@@ -78,9 +86,40 @@ def load_dataset(path: str) -> pd.DataFrame:
             f"Colonnes introuvables dans {os.path.basename(path)} : {missing}. "
             f"Colonnes lues : {list(df.columns)}. Adaptez ALIASES dans train.py."
         )
-    out = out[RAW_COLUMNS + ["no_show"]].dropna()
+    keep = RAW_COLUMNS + ["no_show"]
+    extra = ["id_rdv", "id_patient", "date_prise", "date_rdv", "dentiste"] if full else ["id_rdv"] if with_id else []
+    out = out[keep + [c for c in extra if c in out]].dropna(subset=keep)
     out = out[(out["age"] >= 0) & (out["age"] <= 100) & (out["delai_attente"] >= 0)]
     return out.reset_index(drop=True)
+
+
+def load_all(path: str) -> pd.DataFrame:
+    """Charge un fichier, ou tous les csv/xlsx d'un dossier (récursif), et les fusionne.
+
+    Les fichiers sans les colonnes attendues (matrices normalisées, métriques, annotations...)
+    sont ignorés avec un message. Les rendez-vous présents dans plusieurs fichiers
+    (même `ID de rendez-vous`) ne sont comptés qu'une fois.
+    """
+    if os.path.isfile(path):
+        return load_dataset(path)
+    files = sorted(os.path.join(d, f) for d, _, fs in os.walk(path) for f in fs
+                   if f.lower().endswith((".csv", ".xlsx", ".xls"))
+                   and os.path.abspath(os.path.join(d, f)) != os.path.abspath(TRAINING_CSV))
+    frames = []
+    for f in files:
+        try:
+            df = load_dataset(f, with_id=True)
+        except ValueError:
+            print(f"  ignoré  : {os.path.relpath(f, path)} (colonnes non reconnues)")
+            continue
+        print(f"  utilisé : {os.path.relpath(f, path)} ({len(df)} lignes)")
+        frames.append(df)
+    if not frames:
+        raise ValueError(f"Aucun fichier exploitable dans {path}")
+    out = pd.concat(frames, ignore_index=True)
+    if all("id_rdv" in fr for fr in frames):
+        out = out.drop_duplicates(subset="id_rdv")
+    return out.drop(columns="id_rdv", errors="ignore").reset_index(drop=True)
 
 
 def synthetic_data(n: int = 6000, seed: int = 42) -> pd.DataFrame:
@@ -179,10 +218,10 @@ def _columns():
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--demo", action="store_true", help="entraîne sur des données synthétiques")
-    ap.add_argument("--data", help="fichier csv/xlsx de données nettoyées")
+    ap.add_argument("--data", help="fichier csv/xlsx, ou dossier dont tous les csv/xlsx sont chargés")
     args = ap.parse_args()
     if args.data:
-        raw, demo = load_dataset(args.data), False
+        raw, demo = load_all(args.data), False
     elif args.demo:
         raw, demo = synthetic_data(), True
     else:

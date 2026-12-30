@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% from "_macros.html" import badge with context %}
+{% block title %}Mon agenda{% endblock %}
+{% block content %}
+<h1>Mon agenda</h1>
+<div class="outils"><span class="legende"><span class="badge vert">faible &lt; {{ (seuil_moyen*100)|int }} %</span>
+  <span class="badge orange">moyen &lt; {{ (seuil_eleve*100)|int }} %</span><span class="badge rouge">élevé</span></span></div>
+{% if rows %}
+<div class="defile"><table id="agenda">
+<thead><tr><th>Date</th><th>Heure</th><th>Patient</th><th>Téléphone</th><th>Probabilité</th><th>Risque</th><th>Confirmation</th><th>Statut</th></tr></thead><tbody>
+{% for r in rows %}
+<tr class="ligne-{{ classe_css(r.niveau) }}">
+  <td data-l="Date">{{ r.date }}{% if r.date == today %} <strong>(aujourd'hui)</strong>{% endif %}</td><td data-l="Heure">{{ r.heure }}</td>
+  <td data-l="Patient">{{ r.nom }}</td><td data-l="Téléphone">{{ r.telephone or '—' }}</td>
+  <td data-l="Probabilité">{{ r.probabilite|pct }}</td><td data-l="Risque">{{ badge(r.niveau) }}</td>
+  <td data-l="Confirmation">{{ r.confirmation }}</td>
+  <td data-l="Statut"><form method="post" action="{{ url_for('statut', rid=r.id) }}" class="enligne">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <select name="statut" aria-label="Statut">{% for s in ['à venir','présent','absent','annulé'] %}<option {{ 'selected' if r.statut==s }}>{{ s }}</option>{% endfor %}</select>
+    <button class="btn petit sec">OK</button>
+    {% if r.statut == 'à venir' %}<button class="btn petit" formaction="{{ url_for('rappel', rid=r.id) }}" title="Envoyer un rappel">Rappeler</button>{% endif %}</form></td>
+</tr>{% endfor %}
+</tbody></table></div>
+{% else %}<p class="vide">Aucun rendez-vous à venir.</p>{% endif %}
+{% endblock %}
