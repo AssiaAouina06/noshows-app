@@ -12,8 +12,12 @@ SCHEMAS = {
     "users": ["id", "nom", "email", "telephone", "mot_de_passe_hache", "role", "date_inscription"],
     "patients": ["id", "cabinet_id", "nom", "email", "age", "telephone", "genre", "rappel_sms"],
     "rendez_vous": ["id", "cabinet_id", "patient_id", "date", "date_prise", "delai_attente",
-                    "jour", "rappel_sms", "radio_realisee", "statut"],
+                    "jour", "rappel_sms", "radio_realisee", "statut", "source",
+                    "doctor_id", "heure", "confirmation"],
     "predictions": ["rdv_id", "probabilite", "niveau", "date"],
+    "waitlist": ["id", "user_id", "doctor_id", "date", "age", "genre", "telephone", "cree", "statut"],
+    "offers": ["id", "waitlist_id", "user_id", "doctor_id", "date", "heure", "statut", "cree"],
+    "notifications": ["id", "user_id", "date", "message", "lu"],
 }
 
 
@@ -25,6 +29,10 @@ class Store:
         for name, cols in SCHEMAS.items():
             if not os.path.exists(self._path(name)):
                 pd.DataFrame(columns=cols).to_csv(self._path(name), index=False)
+        users = self.read("users")
+        if (users["role"] == "cabinet").any():  # ancien rôle « cabinet » -> « admin »
+            users.loc[users["role"] == "cabinet", "role"] = "admin"
+            self.write("users", users)
 
     def _path(self, name: str) -> str:
         return os.path.join(self.dir, f"{name}.csv")

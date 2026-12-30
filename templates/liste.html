@@ -6,21 +6,26 @@
   <a class="btn petit {{ '' if periode=='avenir' else 'sec' }}" href="{{ url_for('liste', periode='avenir') }}">À venir</a>
   <a class="btn petit {{ '' if periode=='tous' else 'sec' }}" href="{{ url_for('liste', periode='tous') }}">Tous</a>
   <a class="btn petit sec" href="{{ url_for('export') }}">Exporter en CSV</a>
+  <form method="post" action="{{ url_for('rappels_eleves') }}" class="enligne"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn petit">Rappeler les risques élevés</button></form>
   <span class="legende"><span class="badge vert">faible &lt; {{ (seuil_moyen*100)|int }} %</span>
   <span class="badge orange">moyen &lt; {{ (seuil_eleve*100)|int }} %</span><span class="badge rouge">élevé</span></span>
 </div>
 {% if rows %}
 <div class="defile"><table id="liste">
-<thead><tr><th>Patient</th><th>Téléphone</th><th>Date</th><th>Probabilité</th><th>Risque</th><th>Statut</th></tr></thead><tbody>
+<thead><tr><th>Patient</th><th>Téléphone</th><th>Médecin</th><th>Date</th><th>Probabilité</th><th>Risque</th><th>Confirmation</th><th>Statut</th></tr></thead><tbody>
 {% for r in rows %}
 <tr class="ligne-{{ classe_css(r.niveau) }}">
   <td data-l="Patient">{{ r.nom }}</td><td data-l="Téléphone">{{ r.telephone or '—' }}</td>
-  <td data-l="Date">{{ r.date }} <small>({{ JOURS[r.jour|int] }})</small></td>
+  <td data-l="Médecin">{{ r.medecin }}</td>
+  <td data-l="Date">{{ r.date }}{% if r.heure %} {{ r.heure }}{% endif %} <small>({{ JOURS[r.jour|int] }})</small></td>
   <td data-l="Probabilité">{{ r.probabilite|pct }}</td><td data-l="Risque">{{ badge(r.niveau) }}</td>
+  <td data-l="Confirmation">{{ r.confirmation or '—' }}</td>
   <td data-l="Statut"><form method="post" action="{{ url_for('statut', rid=r.id) }}" class="enligne">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <select name="statut" aria-label="Statut">{% for s in ['à venir','présent','absent'] %}<option {{ 'selected' if r.statut==s }}>{{ s }}</option>{% endfor %}</select>
-    <button class="btn petit sec">OK</button></form></td>
+    <select name="statut" aria-label="Statut">{% for s in ['à venir','présent','absent','annulé'] %}<option {{ 'selected' if r.statut==s }}>{{ s }}</option>{% endfor %}</select>
+    <button class="btn petit sec">OK</button>
+    {% if r.statut == 'à venir' %}<button class="btn petit" formaction="{{ url_for('rappel', rid=r.id) }}" title="Envoyer un rappel">Rappeler</button>{% endif %}</form></td>
 </tr>{% endfor %}
 </tbody></table></div>
 {% else %}<p class="vide">Aucun rendez-vous à afficher.</p>{% endif %}

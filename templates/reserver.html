@@ -1,0 +1,38 @@
+{% extends "base.html" %}{% from "_macros.html" import champ %}
+{% block title %}Réserver{% endblock %}
+{% block content %}
+<section class="carte">
+<h1>Réserver un rendez-vous</h1>
+{% if not docs %}<p class="vide">Aucun dentiste n'est encore disponible.</p>{% else %}
+<form method="get" class="grille2">
+  <label class="champ"><span>Dentiste *</span><select name="doctor_id" required>
+    <option value="">— choisir —</option>
+    {% for d in docs %}<option value="{{ d.id }}" {{ 'selected' if doc and doc.id == d.id }}>{{ d.nom }}</option>{% endfor %}
+  </select></label>
+  {{ champ('date', 'Date', 'date', form.get('date',''), True, 'min="' ~ today ~ '" max="' ~ max_date ~ '"') }}
+  <div class="plein"><button class="btn sec">Voir les créneaux</button></div>
+</form>
+{% if doc and day %}
+<h2>Créneaux de {{ doc.nom }} le {{ day.isoformat() }}</h2>
+{% if slots %}
+<form method="post" class="grille2" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="doctor_id" value="{{ doc.id }}">
+  <input type="hidden" name="date" value="{{ day.isoformat() }}">
+  <label class="champ"><span>Heure *</span><select name="heure" required>
+    {% for h in slots %}<option {{ 'selected' if form.get('heure') == h }}>{{ h }}</option>{% endfor %}
+  </select></label>
+  {{ champ('age', 'Votre âge', 'number', form.get('age',''), True, 'min="0" max="100"') }}
+  <label class="champ"><span>Genre</span><select name="genre">
+    <option value="F" {{ 'selected' if form.get('genre')=='F' }}>Femme</option>
+    <option value="M" {{ 'selected' if form.get('genre')=='M' }}>Homme</option></select></label>
+  {{ champ('telephone', 'Téléphone', 'tel', form.get('telephone','')) }}
+  <div class="cases"><label><input type="checkbox" name="rappel_sms" value="1" checked> Je veux un rappel SMS</label></div>
+  <div class="plein"><button class="btn">Réserver</button></div>
+</form>
+{% else %}<p class="vide">Aucun créneau libre ce jour-là (jours ouvrés uniquement).
+  <a href="{{ url_for('liste_attente', doctor_id=doc.id, date=day.isoformat()) }}">Rejoindre la liste d'attente</a></p>{% endif %}
+{% endif %}
+{% endif %}
+</section>
+{% endblock %}
